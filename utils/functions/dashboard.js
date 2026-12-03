@@ -116,7 +116,7 @@ function getGuildConfigPayload(guildDoc) {
         goodbyeChannelId: guildDoc?.goodbyeChannelId || null,
         birthdayChannelId: guildDoc?.birthdayChannelId || null,
         birthdayRoleId: guildDoc?.birthdayRoleId || null,
-        ticketChannelId: guildDoc?.ticketChannelId || null,
+        ticketCategoryId: guildDoc?.ticketCategoryId || null,
         modRoleId: guildDoc?.modRoleId || null,
         wordsFilter: Array.isArray(guildDoc?.wordsFilter) ? guildDoc.wordsFilter : [],
         websFilter: Array.isArray(guildDoc?.websFilter) ? guildDoc.websFilter : [],
@@ -408,12 +408,17 @@ function registerDashboardRoutes(app, client, config) {
             .map((channel) => ({ id: channel.id, name: channel.name }))
             .sort((a, b) => a.name.localeCompare(b.name));
 
+        const categories = guild.channels.cache
+            .filter((channel) => channel.type === 4)
+            .map((category) => ({ id: category.id, name: category.name }))
+            .sort((a, b) => a.name.localeCompare(b.name));
+
         const roles = guild.roles.cache
             .filter((role) => !role.managed && role.name !== '@everyone')
             .map((role) => ({ id: role.id, name: role.name }))
             .sort((a, b) => a.name.localeCompare(b.name));
 
-        return res.json({ channels, roles });
+        return res.json({ channels, categories, roles });
     });
 
     app.get('/api/dashboard/config/:guildId', requireSession, async (req, res) => {
@@ -443,7 +448,7 @@ function registerDashboardRoutes(app, client, config) {
             goodbyeChannelId: normalizeStringId(req.body.goodbyeChannelId),
             birthdayChannelId: normalizeStringId(req.body.birthdayChannelId),
             birthdayRoleId: normalizeStringId(req.body.birthdayRoleId),
-            ticketChannelId: normalizeStringId(req.body.ticketChannelId),
+            ticketCategoryId: normalizeStringId(req.body.ticketCategoryId),
             modRoleId: normalizeStringId(req.body.modRoleId),
             wordsFilter: normalizeFilterList(req.body.wordsFilter),
             websFilter: normalizeFilterList(req.body.websFilter)

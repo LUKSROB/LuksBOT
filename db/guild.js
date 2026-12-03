@@ -47,7 +47,7 @@ const GUILD_SETTING_KEYS = Object.freeze([
     'messagesChannelId',
     'birthdayChannelId',
     'birthdayRoleId',
-    'ticketChannelId',
+    'ticketCategoryId',
     'ticketLogChannelId',
     'ticketPanelMessageId',
     'modRoleId'

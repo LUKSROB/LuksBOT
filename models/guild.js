@@ -37,7 +37,7 @@ const guildSchema = new mongoose.Schema({
     goodbyeChannelId: { type: String, default: null },
     invitesChannelId: { type: String, default: null },
     messagesChannelId: { type: String, default: null },
-    ticketChannelId: { type: String, default: null },
+    ticketCategoryId: { type: String, default: null },
     ticketLogChannelId: { type: String, default: null },
     ticketPanelMessageId: { type: String, default: null },
     modRoleId: { type: String, default: null },

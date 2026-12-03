@@ -24,7 +24,7 @@ module.exports = async (interaction) => {
         const ticketType = interaction.values[0] || 'soporte';
 
         const settings = await getGuildSettings(guild.id);
-        const ticketCategoryId = settings.ticketChannelId;
+        const ticketCategoryId = settings.ticketCategoryId;
         const modRoleId = settings.modRoleId;
 
         const existingDbTicket = await getOpenTicketByUser(guild.id, user.id);

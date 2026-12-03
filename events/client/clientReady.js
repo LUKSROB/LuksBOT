@@ -24,7 +24,7 @@ const CONFIG_TO_SETTING = {
     goodbyeChannelId: 'GOODBYE_CHANNEL',
     birthdayChannelId: 'BIRTHDAY_CHANNEL',
     birthdayRoleId: 'BIRTHDAY_ROLE',
-    ticketChannelId: 'TICKET_CHANNEL',
+    ticketCategoryId: 'TICKET_CATEGORY',
     ticketLogChannelId: 'TICKETS_ID',
     ticketPanelMessageId: 'TICKET_MESSAGE',
     modRoleId: 'MOD_ROLE'

@@ -22,7 +22,7 @@ const CHANNEL_SETTINGS = {
     invitaciones: { key: 'invitesChannelId', label: 'Canal de invitaciones', kind: 'text' },
     mensajes: { key: 'messagesChannelId', label: 'Canal de mensajes', kind: 'text' },
     cumpleanos: { key: 'birthdayChannelId', label: 'Canal de cumpleaños', kind: 'text' },
-    tickets: { key: 'ticketChannelId', label: 'Categoría de tickets', kind: 'category' },
+    tickets: { key: 'ticketCategoryId', label: 'Categoría de tickets', kind: 'category' },
     'logs-tickets': { key: 'ticketLogChannelId', label: 'Canal de logs de tickets', kind: 'text' }
 };
 
@@ -40,7 +40,7 @@ const SETTING_LABELS = {
     messagesChannelId: 'Canal de mensajes',
     birthdayChannelId: 'Canal de cumpleaños',
     birthdayRoleId: 'Rol de cumpleaños',
-    ticketChannelId: 'Categoría de tickets',
+    ticketCategoryId: 'Categoría de tickets',
     ticketLogChannelId: 'Canal de logs de tickets',
     modRoleId: 'Rol de moderación'
 };
@@ -80,7 +80,7 @@ function buildOverviewEmbed(settings) {
             { name: '💬 Mensajes', value: formatChannel(settings.messagesChannelId), inline: true },
             { name: '🎂 Cumpleaños', value: formatChannel(settings.birthdayChannelId), inline: true },
             { name: '🎭 Rol de cumpleaños', value: formatRole(settings.birthdayRoleId), inline: true },
-            { name: '🎫 Categoría de tickets', value: formatChannel(settings.ticketChannelId), inline: true },
+            { name: '🎫 Categoría de tickets', value: formatChannel(settings.ticketCategoryId), inline: true },
             { name: '🧾 Logs de tickets', value: formatChannel(settings.ticketLogChannelId), inline: true },
             { name: '🛡️ Rol de moderación', value: formatRole(settings.modRoleId), inline: true }
         )
