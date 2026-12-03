@@ -3,76 +3,153 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Dashboard de LuksBOT para configurar canales, roles y filtros por servidor con autenticación Discord." />
+    <meta name="theme-color" content="#05060d" />
+    <link rel="icon" href="https://cdn.discordapp.com/app-icons/1275247911726354506/ccfec3d3e61ca681519e9f7387e81cbe.png?size=64" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/dashboard.css" />
     <script src="/dashboard.js" defer></script>
-    <title>LuksBOT Dashboard</title>
+    <title>LuksBOT · Dashboard</title>
 </head>
 <body>
-    <div class="wrap">
-        <div class="card">
-            <div>
-                <h1><a href="/">LuksBOT</a></h1>
-                <img src="https://cdn.discordapp.com/app-icons/1275247911726354506/ccfec3d3e61ca681519e9f7387e81cbe.png?size=256" alt="LuksBOT Logo"/>
-            </div>
-            <p class="muted">Gestiona configuración por servidor usando inicio de sesión con Discord.</p>
-            <div class="actions">
-                <button id="loginBtn">Entrar con Discord</button>
-                <button id="logoutBtn" class="secondary hidden">Cerrar sesión</button>
-            </div>
-            <div id="status">Comprobando sesión...</div>
-        </div>
+    <a class="skip-link" href="#mainContent">Saltar al contenido principal</a>
 
-        <div id="dashboardPanel" class="hidden">
+    <svg class="sprite" aria-hidden="true" focusable="false">
+        <symbol id="web-quarter" viewBox="0 0 420 420">
+            <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+                <circle cx="0" cy="0" r="70" />
+                <circle cx="0" cy="0" r="125" />
+                <circle cx="0" cy="0" r="185" />
+                <circle cx="0" cy="0" r="250" />
+                <circle cx="0" cy="0" r="320" />
+                <path d="M0 0 L420 0" />
+                <path d="M0 0 L420 74" />
+                <path d="M0 0 L420 153" />
+                <path d="M0 0 L420 243" />
+                <path d="M0 0 L420 352" />
+                <path d="M0 0 L420 420" />
+            </g>
+        </symbol>
+    </svg>
+
+    <div class="backdrop" aria-hidden="true">
+        <span class="glow glow-blue"></span>
+        <span class="glow glow-red"></span>
+        <span class="dots"></span>
+        <svg class="web web-tl" viewBox="0 0 420 420"><use href="#web-quarter" /></svg>
+        <svg class="web web-br" viewBox="0 0 420 420"><use href="#web-quarter" /></svg>
+    </div>
+
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="/">
+                <img
+                    class="brand-logo"
+                    src="https://cdn.discordapp.com/app-icons/1275247911726354506/ccfec3d3e61ca681519e9f7387e81cbe.png?size=128"
+                    alt="Logo de LuksBOT"
+                    width="36"
+                    height="36"
+                />
+                <span>LuksBOT</span>
+            </a>
+            <nav class="nav" aria-label="Navegación principal">
+                <a href="/">Landing</a>
+                <a href="#mainContent">Dashboard</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="mainContent" class="wrap">
+        <section class="hero card" aria-labelledby="dashboardTitle">
+            <div class="hero-content">
+                <span class="badge">Panel web</span>
+                <h1 id="dashboardTitle">Dashboard de configuración</h1>
+                <p class="muted">
+                    Administra canales, roles y filtros por servidor con tu cuenta de Discord.
+                    Interfaz optimizada para teclado, lectores de pantalla y contraste alto.
+                </p>
+                <div class="actions">
+                    <button id="loginBtn" class="btn btn-primary" type="button">Entrar con Discord</button>
+                    <button id="logoutBtn" class="btn btn-ghost hidden" type="button">Cerrar sesión</button>
+                </div>
+                <p id="status" class="status" role="status" aria-live="polite" aria-atomic="true">Comprobando sesión...</p>
+            </div>
+            <aside class="hero-side" aria-hidden="true">
+                <h2>Incluye</h2>
+                <ul>
+                    <li>Canales de bienvenida, despedida y tickets</li>
+                    <li>Rol y canal de cumpleaños</li>
+                    <li>Filtros de palabras y dominios</li>
+                    <li>Guardado inmediato en base de datos</li>
+                </ul>
+            </aside>
+        </section>
+
+        <section id="dashboardPanel" class="panel hidden" aria-label="Editor de configuración por servidor">
             <div class="card">
                 <h2>Servidor</h2>
-                <label for="guildSelect">Selecciona un servidor</label>
-                <select id="guildSelect"></select>
+                <label for="guildSelect">Selecciona un servidor administrable</label>
+                <select id="guildSelect" aria-describedby="guildSelectHelp"></select>
+                <p id="guildSelectHelp" class="hint">Solo se muestran servidores donde tienes permisos de administración y el bot está presente.</p>
             </div>
 
-            <div class="card">
-                <h2>Configuración</h2>
-                <div class="row">
-                    <div>
-                        <label for="welcomeChannelId">Canal de bienvenida (ID)</label>
-                        <input id="welcomeChannelId" />
+            <form class="card" aria-labelledby="configTitle" novalidate>
+                <h2 id="configTitle">Configuración del servidor</h2>
+
+                <fieldset>
+                    <legend>Canales y roles</legend>
+                    <div class="row">
+                        <div class="field">
+                            <label for="welcomeChannelId">Canal de bienvenida (ID)</label>
+                            <input id="welcomeChannelId" name="welcomeChannelId" inputmode="numeric" autocomplete="off" />
+                        </div>
+                        <div class="field">
+                            <label for="goodbyeChannelId">Canal de despedida (ID)</label>
+                            <input id="goodbyeChannelId" name="goodbyeChannelId" inputmode="numeric" autocomplete="off" />
+                        </div>
+                        <div class="field">
+                            <label for="birthdayChannelId">Canal de cumpleaños (ID)</label>
+                            <input id="birthdayChannelId" name="birthdayChannelId" inputmode="numeric" autocomplete="off" />
+                        </div>
+                        <div class="field">
+                            <label for="birthdayRoleId">Rol de cumpleaños (ID)</label>
+                            <input id="birthdayRoleId" name="birthdayRoleId" inputmode="numeric" autocomplete="off" />
+                        </div>
+                        <div class="field">
+                            <label for="ticketChannelId">Canal de tickets (ID)</label>
+                            <input id="ticketChannelId" name="ticketChannelId" inputmode="numeric" autocomplete="off" />
+                        </div>
+                        <div class="field">
+                            <label for="modRoleId">Rol de moderación (ID)</label>
+                            <input id="modRoleId" name="modRoleId" inputmode="numeric" autocomplete="off" />
+                        </div>
                     </div>
-                    <div>
-                        <label for="goodbyeChannelId">Canal de despedida (ID)</label>
-                        <input id="goodbyeChannelId" />
+                </fieldset>
+
+                <fieldset>
+                    <legend>Filtros de contenido</legend>
+                    <div class="row row-filters">
+                        <div class="field">
+                            <label for="wordsFilter">Palabras bloqueadas</label>
+                            <textarea id="wordsFilter" name="wordsFilter" aria-describedby="wordsHelp"></textarea>
+                            <p id="wordsHelp" class="hint">Una por línea o separadas por coma.</p>
+                        </div>
+                        <div class="field">
+                            <label for="websFilter">Webs bloqueadas</label>
+                            <textarea id="websFilter" name="websFilter" aria-describedby="websHelp"></textarea>
+                            <p id="websHelp" class="hint">Dominios sin espacios, por línea o coma.</p>
+                        </div>
                     </div>
-                    <div>
-                        <label for="birthdayChannelId">Canal de cumpleaños (ID)</label>
-                        <input id="birthdayChannelId" />
-                    </div>
-                    <div>
-                        <label for="birthdayRoleId">Rol de cumpleaños (ID)</label>
-                        <input id="birthdayRoleId" />
-                    </div>
-                    <div>
-                        <label for="ticketChannelId">Canal de tickets (ID)</label>
-                        <input id="ticketChannelId" />
-                    </div>
-                    <div>
-                        <label for="modRoleId">Rol de moderación (ID)</label>
-                        <input id="modRoleId" />
-                    </div>
-                </div>
-                <div class="row" style="margin-top:12px;">
-                    <div>
-                        <label for="wordsFilter">Palabras bloqueadas (una por línea o separadas por coma)</label>
-                        <textarea id="wordsFilter"></textarea>
-                    </div>
-                    <div>
-                        <label for="websFilter">Webs bloqueadas (una por línea o separadas por coma)</label>
-                        <textarea id="websFilter"></textarea>
-                    </div>
-                </div>
+                </fieldset>
+
                 <div class="actions">
-                    <button id="saveBtn">Guardar configuración</button>
-                    <button id="reloadBtn" class="secondary">Recargar</button>
+                    <button id="saveBtn" class="btn btn-primary" type="button">Guardar configuración</button>
+                    <button id="reloadBtn" class="btn btn-ghost" type="button">Recargar datos</button>
                 </div>
-            </div>
-        </div>
-    </div>
+            </form>
+        </section>
+    </main>
 </body>
 </html>
