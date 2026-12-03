@@ -318,7 +318,7 @@ function registerDashboardRoutes(app, client, config) {
                 expiresAt: Date.now() + SESSION_TTL_MS
             });
 
-            console.log('[OAuth] Session creada:', sessionToken);
+            console.log('[OAuth] Session creada');
 
             const forwardedProto = String(req.headers['x-forwarded-proto'] || '');
             const secureCookie = req.secure || forwardedProto.includes('https');

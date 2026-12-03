@@ -4,12 +4,68 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="LuksBOT: bot de Discord con música, moderación, filtros automáticos, cumpleaños, tickets y dashboard web." />
-    <meta name="theme-color" content="#0b0e18" />
+    <meta name="theme-color" content="#05060d" />
+    <link rel="icon" href="https://cdn.discordapp.com/app-icons/1275247911726354506/ccfec3d3e61ca681519e9f7387e81cbe.png?size=64" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="index.css" />
     <script src="index.js" defer></script>
     <title>LuksBOT · Música, moderación y comunidad</title>
 </head>
 <body>
+    <!-- Sprite de formas reutilizables (telaraña y araña) -->
+    <svg class="sprite" aria-hidden="true" focusable="false">
+        <symbol id="web-quarter" viewBox="0 0 420 420">
+            <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+                <circle cx="0" cy="0" r="70" />
+                <circle cx="0" cy="0" r="125" />
+                <circle cx="0" cy="0" r="185" />
+                <circle cx="0" cy="0" r="250" />
+                <circle cx="0" cy="0" r="320" />
+                <circle cx="0" cy="0" r="395" />
+                <circle cx="0" cy="0" r="475" />
+                <path d="M0 0 L420 0" />
+                <path d="M0 0 L420 74" />
+                <path d="M0 0 L420 153" />
+                <path d="M0 0 L420 243" />
+                <path d="M0 0 L420 352" />
+                <path d="M0 0 L420 420" />
+                <path d="M0 0 L352 420" />
+                <path d="M0 0 L243 420" />
+                <path d="M0 0 L153 420" />
+                <path d="M0 0 L74 420" />
+                <path d="M0 0 L0 420" />
+            </g>
+        </symbol>
+        <symbol id="spider-mark" viewBox="0 0 64 64">
+            <g fill="currentColor">
+                <ellipse cx="32" cy="39" rx="7.5" ry="12" />
+                <circle cx="32" cy="20" r="5.5" />
+            </g>
+            <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                <path d="M26 32c-4-2-7-6-9-11" />
+                <path d="M26 37c-5 0-9-2-13-6" />
+                <path d="M26 42c-4 1-7 4-9 8" />
+                <path d="M29 47c-3 3-4 6-4 10" />
+                <path d="M38 32c4-2 7-6 9-11" />
+                <path d="M38 37c5 0 9-2 13-6" />
+                <path d="M38 42c4 1 7 4 9 8" />
+                <path d="M35 47c3 3 4 6 4 10" />
+            </g>
+        </symbol>
+    </svg>
+
+    <!-- Fondo: resplandores neón, puntos y telarañas -->
+    <div class="backdrop" aria-hidden="true">
+        <span class="glow glow-blue"></span>
+        <span class="glow glow-red"></span>
+        <span class="dots"></span>
+        <span class="scanlines"></span>
+        <svg class="web web-tl" viewBox="0 0 420 420"><use href="#web-quarter" /></svg>
+        <svg class="web web-br" viewBox="0 0 420 420"><use href="#web-quarter" /></svg>
+    </div>
+
     <header class="site-header">
         <div class="wrap header-inner">
             <a class="brand" href="/">
@@ -17,8 +73,8 @@
                     class="brand-logo"
                     src="https://cdn.discordapp.com/app-icons/1275247911726354506/ccfec3d3e61ca681519e9f7387e81cbe.png?size=64"
                     alt="Logo de LuksBOT"
-                    width="34"
-                    height="34"
+                    width="36"
+                    height="36"
                 />
                 <span>LuksBOT</span>
             </a>
@@ -44,8 +100,16 @@
     <main>
         <section class="hero wrap">
             <div class="hero-copy">
-                <span class="badge">● Discord bot multipropósito</span>
-                <h1>Música, moderación y comunidad <span class="gradient">en un solo bot</span></h1>
+                <span class="badge">
+                    <span class="pulse-dot" aria-hidden="true"></span>
+                    Discord bot multipropósito
+                </span>
+
+                <h1>
+                    Música, moderación y comunidad
+                    <span class="gradient">en un solo bot</span>
+                </h1>
+
                 <p class="lead">
                     LuksBOT reúne reproducción con Lavalink, filtros automáticos, cumpleaños, tickets,
                     bienvenidas con imagen y un dashboard web para administrar cada servidor.
@@ -54,7 +118,7 @@
                 <div class="hero-actions">
                     <a class="btn btn-primary btn-lg" href="/auth/discord">
                         <span data-cta-label>Entrar con Discord</span>
-                        <span aria-hidden="true">→</span>
+                        <span class="btn-arrow" aria-hidden="true">→</span>
                     </a>
                     <a class="btn btn-ghost btn-lg" href="#comandos">Ver comandos</a>
                 </div>
@@ -72,17 +136,21 @@
             </div>
 
             <aside class="hero-card" aria-label="Resumen del bot">
+                <svg class="card-web" viewBox="0 0 420 420" aria-hidden="true"><use href="#web-quarter" /></svg>
+                <svg class="spider-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#spider-mark" /></svg>
+
                 <div class="bot-head">
                     <img
                         src="https://cdn.discordapp.com/app-icons/1275247911726354506/ccfec3d3e61ca681519e9f7387e81cbe.png?size=128"
                         alt=""
-                        width="52"
-                        height="52"
+                        width="56"
+                        height="56"
                     />
                     <div>
                         <strong>LuksBOT</strong>
                         <span class="online"><i></i> En línea</span>
                     </div>
+                    <span class="edition-tag">Spider Edition</span>
                 </div>
 
                 <div class="bot-activity">
@@ -112,45 +180,104 @@
             <div><strong>OAuth2</strong><span>acceso al dashboard</span></div>
         </section>
 
+        <div class="ticker" aria-hidden="true">
+            <div class="ticker-track">
+                <div class="ticker-group">
+                    <span>Música</span>
+                    <span>Moderación</span>
+                    <span>Comunidad</span>
+                    <span>Cumpleaños</span>
+                    <span>Tickets</span>
+                    <span>Dashboard</span>
+                    <span>Un gran poder conlleva una gran comunidad</span>
+                </div>
+                <div class="ticker-group">
+                    <span>Música</span>
+                    <span>Moderación</span>
+                    <span>Comunidad</span>
+                    <span>Cumpleaños</span>
+                    <span>Tickets</span>
+                    <span>Dashboard</span>
+                    <span>Un gran poder conlleva una gran comunidad</span>
+                </div>
+            </div>
+        </div>
+
         <section id="caracteristicas" class="section wrap">
             <div class="section-head">
+                <span class="eyebrow">El arsenal</span>
                 <h2>Todo lo que tu servidor necesita</h2>
                 <p>Música, seguridad, comunidad y administración web, integrados en un mismo bot.</p>
             </div>
 
             <div class="grid features">
                 <article class="card">
-                    <span class="icon music" aria-hidden="true">🎵</span>
+                    <span class="icon music" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 18V6l10-2v12" />
+                            <circle cx="6.5" cy="18" r="2.5" />
+                            <circle cx="16.5" cy="16" r="2.5" />
+                        </svg>
+                    </span>
                     <h3>Música con Lavalink</h3>
                     <p>Cola, loop, volumen y tarjeta de reproducción, con failover automático entre nodos.</p>
                 </article>
 
                 <article class="card">
-                    <span class="icon success" aria-hidden="true">🛡️</span>
+                    <span class="icon success" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3 4.5 6v5.4c0 4.4 3 7.5 7.5 9.6 4.5-2.1 7.5-5.2 7.5-9.6V6L12 3Z" />
+                            <path d="m8.8 11.8 2.2 2.2 4.2-4.2" />
+                        </svg>
+                    </span>
                     <h3>Filtro automático</h3>
                     <p>Elimina mensajes con palabras o dominios bloqueados por servidor y avisa al autor.</p>
                 </article>
 
                 <article class="card">
-                    <span class="icon warning" aria-hidden="true">🎂</span>
+                    <span class="icon warning" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 20.5h16" />
+                            <path d="M5.5 20.5v-7h13v7" />
+                            <path d="M7 13.5v-4m5 4v-4m5 4v-4" />
+                            <path d="M7 7.2c0-.9.8-1.2.8-2.2M12 7.2c0-.9.8-1.2.8-2.2M17 7.2c0-.9.8-1.2.8-2.2" />
+                            <path d="M5.5 16.5c1.5 1.2 3 1.2 4.3 0 1.3 1.2 2.8 1.2 4.4 0 1.3 1.2 2.8 1.2 4.3 0" />
+                        </svg>
+                    </span>
                     <h3>Cumpleaños</h3>
                     <p>Agenda diaria, rol temporal y felicitaciones en el canal que configures.</p>
                 </article>
 
                 <article class="card">
-                    <span class="icon invites" aria-hidden="true">🎟️</span>
+                    <span class="icon invites" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h13A1.5 1.5 0 0 1 20 8.5v1a2.5 2.5 0 0 0 0 5v1a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 15.5v-1a2.5 2.5 0 0 0 0-5v-1Z" />
+                            <path d="M13.5 7v2m0 2.5v2m0 2.5v2" />
+                        </svg>
+                    </span>
                     <h3>Tickets</h3>
                     <p>Panel con categorías, permisos por usuario, cierre y logs para el staff.</p>
                 </article>
 
                 <article class="card">
-                    <span class="icon games" aria-hidden="true">👋</span>
+                    <span class="icon games" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13 3.5h5.5v17H13" />
+                            <path d="M3.5 12h11" />
+                            <path d="m10 7.5 4.5 4.5L10 16.5" />
+                        </svg>
+                    </span>
                     <h3>Bienvenidas e invitaciones</h3>
                     <p>Imagen de bienvenida, despedidas y seguimiento de quién invita a quién.</p>
                 </article>
 
                 <article class="card">
-                    <span class="icon" aria-hidden="true">📊</span>
+                    <span class="icon dashboard" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3.5 20.5h17" />
+                            <path d="M6.5 20.5v-6m5 6v-11m5 11v-4m5 4v-8" />
+                        </svg>
+                    </span>
                     <h3>Dashboard web</h3>
                     <p>OAuth2 de Discord, configuración por servidor y API para el filtro de contenido.</p>
                 </article>
@@ -159,6 +286,7 @@
 
         <section id="comandos" class="section wrap">
             <div class="section-head">
+                <span class="eyebrow">Comandos</span>
                 <h2>27 comandos slash</h2>
                 <p>Organizados en cuatro categorías. Escribí <code>/</code> en Discord para verlos.</p>
             </div>
@@ -231,7 +359,9 @@
 
         <section id="dashboard" class="section wrap">
             <div class="dash-card">
-                <div>
+                <svg class="spider-mark dash-spider" viewBox="0 0 64 64" aria-hidden="true"><use href="#spider-mark" /></svg>
+
+                <div class="dash-copy">
                     <span class="badge">Panel web</span>
                     <h2>Configurá tu servidor sin tocar código</h2>
                     <p>
@@ -245,11 +375,12 @@
                     </ul>
                     <a class="btn btn-primary" href="/auth/discord">
                         <span data-cta-label>Entrar con Discord</span>
+                        <span class="btn-arrow" aria-hidden="true">→</span>
                     </a>
                 </div>
 
                 <div class="dash-preview" aria-hidden="true">
-                    <div class="window-bar"><i></i><i></i><i></i></div>
+                    <div class="window-bar"><i></i><i></i><i></i><span>dashboard · LuksBOT</span></div>
                     <div class="preview-row">
                         <div class="preview-field">
                             <small>Canal de bienvenida</small>
@@ -271,11 +402,36 @@
                         </div>
                     </div>
                     <div class="preview-block">
-                        Filtro de palabras
-                        <br />
-                        24 términos activos
-                        <br />
-                        <span class="preview-pill">Guardado</span>
+                        <div class="preview-block-head">
+                            <span>Filtro de palabras</span>
+                            <span class="preview-pill">Guardado</span>
+                        </div>
+                        <div class="preview-bar"><i></i></div>
+                        <span class="preview-meta">24 términos activos · 9 ajustes</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-wrap wrap">
+            <div class="cta-band">
+                <svg class="cta-web cta-web-tl" viewBox="0 0 420 420" aria-hidden="true"><use href="#web-quarter" /></svg>
+                <svg class="cta-web cta-web-br" viewBox="0 0 420 420" aria-hidden="true"><use href="#web-quarter" /></svg>
+                <svg class="spider-mark cta-spider" viewBox="0 0 64 64" aria-hidden="true"><use href="#spider-mark" /></svg>
+
+                <div class="cta-content">
+                    <span class="eyebrow">Último tejido</span>
+                    <h2>¿Listo para tejer tu comunidad?</h2>
+                    <p>
+                        Entrá con Discord y activá música, moderación y todas las herramientas de LuksBOT
+                        en tu servidor en minutos.
+                    </p>
+                    <div class="cta-actions">
+                        <a class="btn btn-primary btn-lg" href="/auth/discord">
+                            <span data-cta-label>Entrar con Discord</span>
+                            <span class="btn-arrow" aria-hidden="true">→</span>
+                        </a>
+                        <a class="btn btn-ghost btn-lg" href="#comandos">Explorar comandos</a>
                     </div>
                 </div>
             </div>
@@ -284,7 +440,7 @@
 
     <footer class="site-footer">
         <div class="wrap footer-inner">
-            <p>© <span id="year">2026</span> LuksBOT · Hecho por Luksrob</p>
+            <p>© <span id="year">2026</span> LuksBOT · Hecho con gran poder por Luksrob</p>
             <nav aria-label="Enlaces del pie">
                 <a href="/dashboard">Dashboard</a>
                 <a href="#comandos">Comandos</a>
