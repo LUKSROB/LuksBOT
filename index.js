@@ -18,7 +18,6 @@ const { patchRiffyRest } = require('./utils/functions/patchRiffyRest');
 const { prepareLavalinkNodes, createLavalinkFailoverManager } = require('./utils/functions/lavalinkFailover');
 const { createActivityManager } = require('./utils/functions/activity');
 const { indexCommands, indexInteractions, loadEventHandlers, getCommandModule, resolveInteractionHandler } = require('./utils/functions/handler');
-const { createContentFilter } = require('./utils/functions/contentFilter');
 const { registerDashboardRoutes } = require('./utils/functions/dashboard');
 const { getStateValue, setStateValue } = require('./db/runtimeState');
 const config = require('./config.json');
