@@ -6,12 +6,13 @@ const updateMusicard = require("../../utils/canvas/updateMusicard");
 const { getDominantColor, rgbToHex, isVeryDarkHex, isDarkHex, brightnessHex } = require("../../utils/functions/colors");
 const { downloadImage, cacheImageInPlayer } = require("../../utils/functions/imageDownload");
 const { normalizeAlbumArtUrl } = require("../../utils/functions/messages");
+const { updateLiveLyricsMessage } = require("../../utils/functions/music");
 const { COLORS } = require("../../config.json");
 
 // Export the track start event handler
 module.exports = async (player, track, payload, client) => {
     const RENDER_THRESHOLD_MS = 6000;
-    const RENDER_INTERVAL_MS = 7000;
+    const RENDER_INTERVAL_MS = 5500;
     const MAX_CONSECUTIVE_ERRORS = 3;
 
     const button0 = new ActionRowBuilder().addComponents(
@@ -64,6 +65,15 @@ module.exports = async (player, track, payload, client) => {
 
     client.activityManager?.setMusic(player.guildId, track);
 
+    player._lyricsState = {
+        requested: false,
+        syncedTimeline: [],
+        plainLyrics: null,
+        liveMessage: null,             // mensaje embed live (creado al pedir lyrics)
+        liveTrackKey: null,            // para validar canción
+        lastWindowEndMs: Number(player?.position ?? 0)
+    };
+
     if (musicard) {
         const attachment = new AttachmentBuilder(musicard, { name: 'musicard.png' });
         if (player.message) {
@@ -110,12 +120,17 @@ module.exports = async (player, track, payload, client) => {
         player._musicardState = state;
 
         try {
+            const previousPosition = Number(state.lastRenderedPosition ?? 0);
             const updatedMusicard = await updateMusicard(track, player, false, color);
+
             if (updatedMusicard) {
                 const updatedAttachment = new AttachmentBuilder(updatedMusicard, { name: 'musicard.png' });
                 await player.message.edit({ files: [updatedAttachment] });
-                state.lastRenderedPosition = currentPosition;
+
+                await updateLiveLyricsMessage(player, track, previousPosition, currentPosition);
+                
                 state.consecutiveErrors = 0;
+                state.lastRenderedPosition = currentPosition;
             }
         } catch (error) {
             state.consecutiveErrors++;

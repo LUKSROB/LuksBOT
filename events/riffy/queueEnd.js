@@ -9,6 +9,11 @@ const { COLORS } = require('../../config.json');
 // Export the queue end event handler
 module.exports = async (player, client) => {
 
+    if (player._lyricsState?.liveMessage) {
+        await player._lyricsState.liveMessage.delete().catch(() => null);
+    }
+    player._lyricsState = null;
+
     client.activityManager?.clearMusic(player.guildId);
 
     const channel = client?.channels?.cache?.get(player.textChannel);
