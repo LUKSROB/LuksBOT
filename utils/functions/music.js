@@ -2,8 +2,14 @@
 
 // Import necessary modules
 const { EmbedBuilder, MessageFlags } = require('discord.js');
+const { convertTime } = require('./convertTime');
 const { COLORS } = require('../../config.json');
 const connectionQueueByGuild = new Map();
+
+const LYRICS_LEAD_MS = Math.max(0, Math.min(3000, Number(process.env.LYRICS_LEAD_MS || 1800)));
+const LYRICS_LOOKBEHIND_MS = Math.max(0, Math.min(10000, Number(process.env.LYRICS_LOOKBEHIND_MS || 1500)));
+const LYRICS_LOOKAHEAD_MS = Math.max(3000, Math.min(60000, Number(process.env.LYRICS_LOOKAHEAD_MS || 20000)));
+const LYRICS_MAX_LINES = Math.max(4, Math.min(60, Number(process.env.LYRICS_MAX_LINES || 25)));
 
 // Function to sleep for a specified duration (in milliseconds)
 function sleep(ms) {
@@ -386,6 +392,213 @@ async function destroy(player, channel, embed) {
 
 }
 
+// Funtion to fetch lyrics for a track
+async function fetchLyrics(track, artist) {
+
+    const trackName =
+        typeof track === 'string' ? track.trim() : String(track?.info?.title || '').trim();
+
+    const fallbackArtistFromTrack =
+        typeof track === 'string' ? '' : String(track?.info?.author || '').trim();
+
+    const artistName = String(artist || fallbackArtistFromTrack || '').trim();
+
+    if (!trackName) {
+        return { synced: null, plain: null, duration: 0 };
+    }
+
+    const params = new URLSearchParams();
+    params.set('track_name', trackName);
+    if (artistName) {
+        params.set('artist_name', artistName);
+    }
+
+    const response = await fetch(`https://lrclib.net/api/get?${params.toString()}`, {
+        headers: {
+            'User-Agent': 'LuksBOT/1.0'
+        }
+    });
+
+    if (response.status === 404) {
+        return { synced: null, plain: null, duration: 0 };
+    }
+
+    if (response.status === 429) {
+        const retryAfter = response.headers.get('Retry-After');
+        throw new Error(`LRCLIB_RATE_LIMIT${retryAfter ? `:${retryAfter}` : ''}`);
+    }
+
+    if (!response.ok) {
+        let details = '';
+        try {
+            details = await response.text();
+        } catch {}
+        throw new Error(`LRCLIB_HTTP_${response.status}${details ? ` - ${details}` : ''}`);
+    }
+    
+    const data = await response.json();
+
+    return {
+        synced: data.syncedLyrics || null,
+        plain: data.plainLyrics || null,
+        duration: data.duration || 0
+    }
+
+}
+
+// Get the synced lyric line at a specific position in the timeline
+function getSyncedLyricsInRange(timeline, fromMs, toMs, maxLines = 12) {
+    if (!Array.isArray(timeline) || timeline.length === 0) {
+        return [];
+    }
+
+    const start = Math.max(0, Number(fromMs || 0));
+    const end = Math.max(start, Number(toMs || 0));
+
+    const lines = [];
+    for (const item of timeline) {
+        if (item.timeMs < start) {
+            continue;
+        }
+        if (item.timeMs > end) {
+            break;
+        }
+        lines.push(item);
+    }
+
+    if (lines.length > maxLines) {
+        return lines.slice(lines.length - maxLines);
+    }
+
+    return lines;
+}
+
+// Build a description string for live lyrics display
+function buildLiveLyricsDescription(lines) {
+    if (!Array.isArray(lines) || lines.length === 0) {
+        return 'Sin líneas nuevas en este intervalo.';
+    }
+    return lines.map((l) => `\`[${convertTime(l.timeMs)}]\` ${l.text}`).join('\n');
+}
+
+// Parse synced lyrics from LRC format into a timeline array
+function parseSyncedLyrics(syncedLyrics) {
+    if (typeof syncedLyrics !== 'string' || !syncedLyrics.trim()) {
+        return [];
+    }
+
+    const lines = syncedLyrics.split(/\r?\n/g);
+    const timeline = [];
+    const timestampRegex = /\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g;
+
+    for (const rawLine of lines) {
+        if (!rawLine) {
+            continue;
+        }
+
+        const stamps = [...rawLine.matchAll(timestampRegex)];
+        if (stamps.length === 0) {
+            continue;
+        }
+
+        const text = rawLine.replace(timestampRegex, '').trim();
+        if (!text) {
+            continue;
+        }
+
+        for (const stamp of stamps) {
+            const minutes = Number(stamp[1] || 0);
+            const seconds = Number(stamp[2] || 0);
+            const decimalsRaw = stamp[3] || '0';
+            const decimals = Number(decimalsRaw.padEnd(3, '0').slice(0, 3));
+            const timeMs = (minutes * 60 * 1000) + (seconds * 1000) + decimals;
+
+            timeline.push({
+                timeMs,
+                text
+            });
+        }
+    }
+
+    timeline.sort((a, b) => a.timeMs - b.timeMs);
+    return timeline;
+}
+
+// Get the synced lyric line at a specific position in the timeline
+function getSyncedLyricAtPosition(timeline, positionMs) {
+    if (!Array.isArray(timeline) || timeline.length === 0) {
+        return null;
+    }
+
+    const target = Number(positionMs || 0);
+    if (Number.isNaN(target) || target < timeline[0].timeMs) {
+        return null;
+    }
+
+    let left = 0;
+    let right = timeline.length - 1;
+    let bestIndex = -1;
+
+    while (left <= right) {
+        const middle = Math.floor((left + right) / 2);
+        const value = timeline[middle].timeMs;
+        if (value <= target) {
+            bestIndex = middle;
+            left = middle + 1;
+        } else {
+            right = middle - 1;
+        }
+    }
+
+    if (bestIndex < 0) {
+        return null;
+    }
+
+    const selected = timeline[bestIndex];
+    return {
+        index: bestIndex,
+        text: selected.text
+    };
+}
+
+async function updateLiveLyricsMessage(player, track, fromMs, toMs) {
+    const lyricsState = player._lyricsState;
+    if (!lyricsState?.requested || !lyricsState?.liveMessage) {
+        return;
+    }
+
+    const currentTrackKey = track?.encoded || `${track?.info?.identifier || ''}:${track?.info?.title || ''}`;
+    if (lyricsState.liveTrackKey !== currentTrackKey) {
+        return;
+    }
+
+    const timeline = Array.isArray(lyricsState.syncedTimeline) ? lyricsState.syncedTimeline : [];
+    if (!timeline.length) {
+        return;
+    }
+
+    const rawEnd = Number(toMs ?? 0);
+    const anchor = Math.max(0, rawEnd + LYRICS_LEAD_MS);
+    const start = Math.max(0, anchor - LYRICS_LOOKBEHIND_MS);
+    const end = anchor + LYRICS_LOOKAHEAD_MS;
+    const lines = getSyncedLyricsInRange(timeline, start, end, LYRICS_MAX_LINES);
+
+    lyricsState.lastWindowEndMs = rawEnd;
+
+    if (!lines.length) {
+        return;
+    }
+
+    const embed = new EmbedBuilder()
+        .setTitle(`🎤 Letra en vivo: ${track?.info?.title || 'Canción actual'}`)
+        .setDescription(buildLiveLyricsDescription(lines).slice(0, 4000))
+        .setColor(player._cachedColor || COLORS.PRIMARY)
+        .setFooter({ text: `Ventana ${convertTime(start)} → ${convertTime(end)}` });
+
+    await lyricsState.liveMessage.edit({ embeds: [embed] }).catch(() => null);
+
+}
+
 // Export the functions for use in other modules
 module.exports = {
     sleep,
@@ -400,5 +613,11 @@ module.exports = {
     volume,
     loop,
     queue,
-    destroy
+    destroy,
+    fetchLyrics,
+    getSyncedLyricsInRange,
+    buildLiveLyricsDescription,
+    parseSyncedLyrics,
+    getSyncedLyricAtPosition,
+    updateLiveLyricsMessage
 };
