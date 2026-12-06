@@ -14,11 +14,7 @@ module.exports = async (player, track, payload, client) => {
     const RENDER_INTERVAL_MS = 7000;
     const MAX_CONSECUTIVE_ERRORS = 3;
 
-    const buttons = new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-            .setCustomId('stop')
-            .setStyle(4)
-            .setEmoji(`⏹️`),
+    const button0 = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId('loop')
             .setStyle(2)
@@ -30,12 +26,23 @@ module.exports = async (player, track, payload, client) => {
         new ButtonBuilder()
             .setCustomId('skip')
             .setStyle(2)
-            .setEmoji('⏭️'),
+            .setEmoji('⏭️')
+    )
+
+    const button1 = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+            .setCustomId('stop')
+            .setStyle(2)
+            .setEmoji(`⏹️`),
         new ButtonBuilder()
             .setCustomId('queue')
             .setStyle(2)
-            .setEmoji('📃')
-    )
+            .setEmoji('📃'),
+        new ButtonBuilder()
+            .setCustomId('lyrics')
+            .setStyle(2)
+            .setEmoji('🎵')
+    );
 
     const dominantColor = await getDominantColor(track.info.thumbnail);
     let color = dominantColor ? rgbToHex(dominantColor.r, dominantColor.g, dominantColor.b) : COLORS.MUSIC;
@@ -60,9 +67,9 @@ module.exports = async (player, track, payload, client) => {
     if (musicard) {
         const attachment = new AttachmentBuilder(musicard, { name: 'musicard.png' });
         if (player.message) {
-            await player.message.edit({ files: [attachment], components: [buttons] });
+            await player.message.edit({ files: [attachment], components: [button0, button1] });
         } else {
-            const message = await channel.send({ files: [attachment], components: [buttons] });
+            const message = await channel.send({ files: [attachment], components: [button0, button1] });
             player.message = message;
         }
     } else {
