@@ -10,6 +10,7 @@ Bot de Discord multipropósito con música (Lavalink), moderación, filtros auto
 - Reproducción por búsqueda o URL (`/play`) con volumen inicial opcional.
 - Controles por slash y botones: pausa/reanudar, skip, cola, loop (pista o lista), volumen y stop.
 - Tarjeta de reproducción generada con `musicard`, que se actualiza mientras suena la pista.
+- Letras sincronizadas: `/lyrics` y botón 🎵 para mostrar letra con sctualización en tiempo real (cada 7s por defecto)
 - Failover automático entre varios nodos Lavalink (cooldowns por nodo/host, reintentos y cambio manual con `/lavalink-node`).
 - Presencia dinámica del bot mostrando la pista en reproducción.
 
@@ -43,6 +44,7 @@ Bot de Discord multipropósito con música (Lavalink), moderación, filtros auto
 | deepl-node | Traducción |
 | musicard + @napi-rs/canvas | Tarjetas de música, bienvenidas y soporte |
 | Agenda | Scheduler de cumpleaños |
+| LRCLIB API | Letras sincronizadas |
 
 ## Estructura
 
@@ -52,7 +54,7 @@ commands/
   admins/                ban, unban, config-guild, filter, lavalink-node, load-users, support-panel
   config/                help, ping, avatar, invites, cmd-count, translate
   funny/                 dice, say, tic-tac-toe, color-brightness, color-dominant, color-palette, birthday
-  music/                 play, pause, resume, skip, queue, loop, volume
+  music/                 play, pause, resume, skip, queue, loop, volume, lyrics
 events/
   client/                Eventos de discord.js (ready, interacciones, mensajes, miembros, invites...)
   riffy/                 Eventos de audio (trackStart, trackEnd, queueEnd, nodos...)
@@ -60,7 +62,7 @@ interactions/            Handlers de botones y select menus (customId = nombre d
 db/                      Acceso a datos (guilds, usuarios, tickets, cumpleaños, filtros)
 models/                  Esquemas Mongoose (Guild, User, Ticket, RuntimeState)
 utils/
-  functions/         Helpers (dashboard, failover, actividad, filtros, colores...)
+  functions/         Helpers (dashboard, failover, actividad, filtros, colores, **lyrics**)
   canvas/            Generación de imágenes
 public/                  Landing (index.html) y dashboard (dashboard.html + dashboard.js)
 assets/                  Fuentes e imágenes
@@ -98,10 +100,15 @@ DISCORD_ID=...
 DISCORD_KEY=...
 DISCORD_SECRET=...
 DISCORD_REDIRECT_URI=https://tu-dominio.com/auth/discord/callback
-MONGO_CLIENT=mongodb+srv://...
-DEEPL_KEY=...
 WEBSITE_URL=https://tu-dominio.com
+MONGO_CLIENT=mongodb+srv://...
+LRCLIB_ID=...
+DEEPL_KEY=...
 ACTIVITY_NAME=LuksBOT
+LYRICS_LEAD_MS=1800
+LYRICS_LOOKBEHIND_MS=1500
+LYRICS_LOOKAHEAD_MS=20000
+LYRICS_MAX_LINES=25
 ```
 
 Inicia el bot:
@@ -121,6 +128,10 @@ node index.js
 | `DISCORD_REDIRECT_URI` | Dashboard | Debe coincidir con `<base>/auth/discord/callback` y estar registrada en el portal de Discord. |
 | `WEBSITE_URL` | Recomendada | URL pública; se usa para OAuth y presencia. |
 | `DEEPL_KEY` | `/translate` | API key de DeepL. |
+| `LYRICS_LEAD_MS` | Lyrics | Adelanto de letras en ms (défault 1800). Rango: 0-3000. |
+| `LYRICS_LOOKBEHIND_MS` | Lyrics | Líneas pasadas a mostrar en ms (défault 1500). Rango: 0-10000. |
+| `LYRICS_LOOKAHEAD_MS` | Lyrics | Líneas futuras a mostrar en ms (défault 20000). Rango: 3000-60000. |
+| `LYRICS_MAX_LINES` | Lyrics | Máximo de líneas en embed (défault 25). Rango: 4-60. |
 | `ACTIVITY_NAME` | No | Texto de presencia por defecto. |
 | `PORT` | No | Puerto HTTP (por defecto `4000`). |
 
@@ -160,7 +171,7 @@ Notas:
 - El panel actual edita canales de bienvenida/despedida/cumpleaños/tickets, rol de moderación y listas de palabras/webs. La API de filtro de contenido ya existe, aunque la UI se puede ampliar.
 - Si un log de OAuth menciona `DISCORD_KEY` al faltar el secret, en realidad se refiere a `DISCORD_SECRET` (mensaje heredado).
 
-## Comandos (27)
+## Comandos (28)
 
 ### Administración (`admins`)
 - `/ban` — `user`, `reason`, `duration` · requiere `BanMembers`.
@@ -196,8 +207,10 @@ Notas:
 - `/queue`
 - `/loop` — `mode` (`track`, `queue`, `none`)
 - `/volume` — `nivel`
+- `/lyrics` — `song` (opcional), `artist` (opcional) · muestra letra sincronizada de la canción actual o especificada.
 
 Botones de reproducción: `stop`, `loop`, `pause`, `skip`, `queue`.
+Botón de letras: `🎵` (en musicard) para mostrar/actualizar embed de letras.
 
 ## Modelo de datos (resumen)
 
