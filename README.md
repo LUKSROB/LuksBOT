@@ -2,7 +2,7 @@
 
 Bot de Discord multipropósito con música (Lavalink), moderación, filtros automáticos, cumpleaños, tickets, bienvenidas con imagen, integración de IA por mención y un dashboard web con OAuth de Discord.
 
-> Versión actual: **1.8.9** · Node.js **20.x**
+> Versión actual: **1.9.2** · Node.js **20.x**
 
 ## Características
 
