@@ -2,7 +2,7 @@
 
 Bot de Discord multipropósito con música (Lavalink), moderación, filtros automáticos, cumpleaños, tickets, bienvenidas con imagen, integración de IA por mención y un dashboard web con OAuth de Discord.
 
-> Versión actual: **1.8.9** · Node.js **20.x**
+> Versión actual: **1.9.2** · Node.js **20.x**
 
 ## Características
 
@@ -10,7 +10,7 @@ Bot de Discord multipropósito con música (Lavalink), moderación, filtros auto
 - Reproducción por búsqueda o URL (`/play`) con volumen inicial opcional.
 - Controles por slash y botones: pausa/reanudar, skip, cola, loop (pista o lista), volumen y stop.
 - Tarjeta de reproducción generada con `musicard`, que se actualiza mientras suena la pista.
-- Letras sincronizadas: `/lyrics` y botón 🎵 para mostrar letra con sctualización en tiempo real (cada 7s por defecto)
+- Letras sincronizadas: `/lyrics` y botón 🎵 para mostrar letra con actualización en tiempo real (cada 7s por defecto)
 - Failover automático entre varios nodos Lavalink (cooldowns por nodo/host, reintentos y cambio manual con `/lavalink-node`).
 - Presencia dinámica del bot mostrando la pista en reproducción.
 
