@@ -3,6 +3,7 @@
 // Import necessary modules
 const { MessageFlags } = require('discord.js');
 const { getGuildContentFilter, compileGuildFilter } = require('../../db/contentFilter');
+const { askAI } = require('../../utils/functions/aiService');
 
 // Export the message create event handler
 module.exports = async (message) => {
@@ -43,6 +44,50 @@ module.exports = async (message) => {
 
             message.reply(`El comando \`${args}\` no fue creado aun, \n si desea solicitarlo, por favor contacte al administrador.`, { flags: MessageFlags.Ephemeral });
         }
+    }
+
+    const botId = message.client?.user?.id;
+    if (!botId) return;
+
+    const mentioned = message.mentions.users.has(botId);
+    if (!mentioned) return;
+
+    const cleanedPrompt = message.content
+        .replace(new RegExp(`<@!?${botId}>`, 'g'), '')
+        .trim();
+
+    if (!cleanedPrompt) {
+        await message.reply('Mencióname junto con tu pregunta. Ej: `@LuksBOT cómo configuro el filtro?`');
+        return;
+    }
+
+    try {
+        await message.channel.sendTyping();
+
+        const result = await askAI({
+            guildId: message.guildId,
+            userId: message.author.id,
+            channelId: message.channelId,
+            prompt: cleanedPrompt,
+            userName: message.author.username,
+            guildName: message.guild.name   
+        });
+
+        const text = String(result?.text || '').trim();
+        if (!text) {
+            await message.reply('No pude generar una respuesta en este momento.');
+            return;
+        }
+
+        if (text.length <= 2000) {
+            await message.reply(text);
+        } else {
+            await message.reply(text.slice(0, 1990) + '...');
+        }
+        
+    } catch (error) {
+        console.error('[AI] Error general:', error.message);
+        await message.reply('No pude responder ahora mismo. Intentá nuevamente en unos segundos.');
     }
     
 }

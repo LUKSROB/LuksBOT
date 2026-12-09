@@ -1,8 +1,8 @@
 # LuksBOT
 
-Bot de Discord multipropósito con música (Lavalink), moderación, filtros automáticos, cumpleaños, tickets, bienvenidas con imagen y un dashboard web con OAuth de Discord.
+Bot de Discord multipropósito con música (Lavalink), moderación, filtros automáticos, cumpleaños, tickets, bienvenidas con imagen, integración de IA por mención y un dashboard web con OAuth de Discord.
 
-> Versión actual: **1.8.7** · Node.js **20.x**
+> Versión actual: **1.8.9** · Node.js **20.x**
 
 ## Características
 
@@ -30,6 +30,7 @@ Bot de Discord multipropósito con música (Lavalink), moderación, filtros auto
 ### ⚙️ Utilidades
 - `/help` como centro de ayuda interactivo (inicio, índice generado automáticamente y guía).
 - `/ping`, `/avatar`, `/invites`, `/cmd-count`, `/translate` (DeepL).
+- Respuestas con IA al mencionar al bot (`@LuksBOT`) en canales del servidor.
 - `/config-guild` para configurar canales y roles por servidor directamente desde Discord.
 - Dashboard web para administrar la configuración del servidor y el filtro de contenido.
 
@@ -42,6 +43,7 @@ Bot de Discord multipropósito con música (Lavalink), moderación, filtros auto
 | MongoDB + Mongoose | Persistencia (guilds, usuarios, tickets, estado runtime) |
 | Express 5 | Landing, dashboard y API |
 | deepl-node | Traducción |
+| Gemini + Groq | Respuestas de IA (con fallback) |
 | musicard + @napi-rs/canvas | Tarjetas de música, bienvenidas y soporte |
 | Agenda | Scheduler de cumpleaños |
 | LRCLIB API | Letras sincronizadas |
@@ -62,7 +64,7 @@ interactions/            Handlers de botones y select menus (customId = nombre d
 db/                      Acceso a datos (guilds, usuarios, tickets, cumpleaños, filtros)
 models/                  Esquemas Mongoose (Guild, User, Ticket, RuntimeState)
 utils/
-  functions/         Helpers (dashboard, failover, actividad, filtros, colores, **lyrics**)
+  functions/         Helpers (dashboard, failover, actividad, filtros, colores, lyrics, aiService)
   canvas/            Generación de imágenes
 public/                  Landing (index.html) y dashboard (dashboard.html + dashboard.js)
 assets/                  Fuentes e imágenes
@@ -104,6 +106,8 @@ WEBSITE_URL=https://tu-dominio.com
 MONGO_CLIENT=mongodb+srv://...
 LRCLIB_ID=...
 DEEPL_KEY=...
+GEMINI_API_KEY=...
+GROQ_API_KEY=...
 ACTIVITY_NAME=LuksBOT
 LYRICS_LEAD_MS=1800
 LYRICS_LOOKBEHIND_MS=1500
@@ -128,6 +132,9 @@ node index.js
 | `DISCORD_REDIRECT_URI` | Dashboard | Debe coincidir con `<base>/auth/discord/callback` y estar registrada en el portal de Discord. |
 | `WEBSITE_URL` | Recomendada | URL pública; se usa para OAuth y presencia. |
 | `DEEPL_KEY` | `/translate` | API key de DeepL. |
+| `GEMINI_API_KEY` | IA | API key para respuestas de IA (proveedor principal). |
+| `GROQ_API_KEY` | IA | API key de fallback para respuestas de IA. |
+| `AI_CACHE_TTL_HOURS` | IA | TTL del caché de respuestas (por defecto 24h). |
 | `LYRICS_LEAD_MS` | Lyrics | Adelanto de letras en ms (défault 1800). Rango: 0-3000. |
 | `LYRICS_LOOKBEHIND_MS` | Lyrics | Líneas pasadas a mostrar en ms (défault 1500). Rango: 0-10000. |
 | `LYRICS_LOOKAHEAD_MS` | Lyrics | Líneas futuras a mostrar en ms (défault 20000). Rango: 3000-60000. |
@@ -218,6 +225,8 @@ Botón de letras: `🎵` (en musicard) para mostrar/actualizar embed de letras.
 - `User`: `userId`, `guildId`, `commandCount`, `lastInteractionAt`, `birthday`, `lastCelebratedYear`, `roles`.
 - `Ticket`: `guildId`, `channelId`, `ownerId`, `type`, `status`, `openedAt`, `closedAt`, cierre y motivo.
 - `RuntimeState`: pares clave/valor; se usa para omitir el registro de comandos si el hash no cambió.
+- `MessageHistory`: historial corto de conversación para contexto de IA.
+- `AiCache`: caché temporal de respuestas de IA por usuario/guild.
 
 ## ☕ Apoyar el proyecto
 
