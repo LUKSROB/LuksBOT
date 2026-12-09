@@ -1,13 +1,13 @@
 # Política de Privacidad de LuksBot
 
-**Última actualización:** 17 de noviembre de 2026
-**Versión del servicio:** 1.8.7
+**Última actualización:** 8 de diciembre de 2026
+**Versión del servicio:** 1.9.2
 
 Esta política explica qué datos trata LuksBot, con qué finalidad, dónde se almacenan, cuánto tiempo se conservan y qué opciones tienen los usuarios y administradores de servidores.
 
 ## 1. Alcance y responsable
 
-LuksBot es un bot de Discord que ofrece música, utilidades, moderación, filtros automáticos, cumpleaños, tickets y un dashboard web.
+LuksBot es un bot de Discord que ofrece música, utilidades, moderación, filtros automáticos, cumpleaños, tickets, respuestas con IA y un dashboard web.
 
 El responsable del tratamiento es el desarrollador y operador del bot (Luksrob). Contacto: [lukasrob025@gmail.com](mailto:lukasrob025@gmail.com).
 
@@ -23,7 +23,8 @@ No aplica a otros bots, sitios web o servicios de terceros.
 
 - Solo tratamos los datos necesarios para que el bot funcione.
 - No vendemos datos ni los usamos para publicidad.
-- No almacenamos el contenido de tus mensajes: el filtro automático los evalúa en memoria.
+- El filtro automático evalúa mensajes en memoria y no los guarda en base de datos.
+- La función de IA guarda temporalmente la pregunta y la respuesta para dar contexto y mejorar rendimiento.
 - Las funciones opcionales (como cumpleaños) dependen de datos que aportas voluntariamente.
 - Puedes solicitar acceso, corrección o eliminación de tus datos.
 
@@ -105,6 +106,14 @@ Ten en cuenta que:
 - Estos registros se usan para mantener la estabilidad y seguridad del servicio, no para elaborar perfiles.
 - Su conservación depende del entorno de hosting utilizado por el operador.
 
+### 3.11 Integración de IA por mención
+
+- Cuando mencionas al bot para hacer una pregunta, se procesa el texto enviado y la respuesta generada.
+- Se guarda un historial corto por usuario/servidor para contexto de conversación (hasta 5 mensajes recientes).
+- Este historial tiene expiración automática (TTL de 2 días).
+- También se guarda caché temporal de respuestas para reducir latencia y costo (TTL configurable, por defecto 24 horas).
+- La generación puede usar proveedores externos de IA (Gemini y, en fallback, Groq).
+
 ## 4. Finalidades y bases del tratamiento
 
 Usamos los datos para:
@@ -123,7 +132,7 @@ Las bases pueden incluir la ejecución del servicio aceptado, el consentimiento 
 
 - No vendemos datos personales.
 - No usamos datos para publicidad ni perfilado comercial.
-- No almacenamos el contenido de mensajes ni adjuntos.
+- No almacenamos de forma permanente el contenido general de mensajes ni adjuntos.
 - No leemos mensajes directos entrantes.
 - No solicitamos contraseñas, códigos de acceso ni datos de tarjetas.
 - No procesamos pagos dentro del bot.
@@ -135,6 +144,7 @@ Las bases pueden incluir la ejecución del servicio aceptado, el consentimiento 
 | Discord API | Cuenta, servidores, canales, roles, mensajes y voz | Uso normal del bot |
 | Nodos Lavalink | Consultas de búsqueda, metadatos de pistas y datos de conexión de voz | Reproducción de música |
 | DeepL | Texto enviado al comando `/translate` | Uso de traducción |
+| Gemini / Groq | Preguntas mencionando al bot y contexto corto de conversación | Respuestas de IA |
 | MongoDB (proveedor de base de datos) | Datos descritos en esta política | Persistencia del bot |
 | Hosting del bot/dashboard | Direcciones IP y registros técnicos | Acceso web y ejecución |
 

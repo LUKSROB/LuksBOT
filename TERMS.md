@@ -1,7 +1,7 @@
 # Términos de Servicio de LuksBot
 
-**Última actualización:** 17 de noviembre de 2026
-**Versión del servicio:** 1.8.7
+**Última actualización:** 8 de diciembre de 2026
+**Versión del servicio:** 1.9.2
 
 Al invitar, configurar o usar LuksBot, aceptas estos términos y la [Política de Privacidad](./PRIVACY.md).
 Si no estás de acuerdo, no uses el bot.
@@ -15,6 +15,7 @@ LuksBot es un bot para Discord que ofrece:
 - Comunidad: bienvenidas y despedidas con imagen, invitaciones y cumpleaños.
 - Tickets de soporte con categorías, cierre y logs.
 - Utilidades: ayuda, ping, traducción, avatar, conteo de comandos y configuración por servidor.
+- Respuestas asistidas con IA al mencionar el bot en canales del servidor.
 - Dashboard web con inicio de sesión de Discord para administrar la configuración del servidor.
 
 ## 2. Elegibilidad
@@ -63,7 +64,7 @@ Está prohibido:
 
 ## 8. Servicios de terceros
 
-LuksBot depende de servicios externos como Discord API, nodos Lavalink, DeepL, MongoDB y el hosting del bot.
+LuksBot depende de servicios externos como Discord API, nodos Lavalink, DeepL, Gemini/Groq, MongoDB y el hosting del bot.
 No garantizamos su disponibilidad continua ni la compatibilidad permanente con cambios de terceros. Cada proveedor aplica sus propios términos y políticas.
 
 ## 9. Música, imágenes y propiedad intelectual
