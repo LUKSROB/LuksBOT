@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="LuksBOT: bot de Discord con música, moderación, filtros automáticos, cumpleaños, tickets y dashboard web." />
+    <meta name="description" content="LuksBOT: bot de Discord con música, moderación, integración de IA, filtros automáticos, cumpleaños, tickets y dashboard web." />
     <meta name="theme-color" content="#05060d" />
     <link rel="icon" href="https://cdn.discordapp.com/app-icons/1275247911726354506/ccfec3d3e61ca681519e9f7387e81cbe.png?size=64" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="index.css" />
     <script src="index.js" defer></script>
-    <title>LuksBOT · Música, moderación y comunidad</title>
+    <title>LuksBOT · Música, moderación, IA y comunidad</title>
 </head>
 <body>
     <!-- Sprite de formas reutilizables (telaraña y araña) -->
@@ -111,7 +111,7 @@
                 </h1>
 
                 <p class="lead">
-                    LuksBOT reúne reproducción con Lavalink, filtros automáticos, cumpleaños, tickets,
+                    LuksBOT reúne reproducción con Lavalink, respuestas con IA por mención, filtros automáticos, cumpleaños, tickets,
                     bienvenidas con imagen y un dashboard web para administrar cada servidor.
                 </p>
 
@@ -131,7 +131,7 @@
                     <li>Lavalink · Riffy</li>
                     <li>MongoDB</li>
                     <li>Express + OAuth2</li>
-                    <li>Node 20</li>
+                    <li>IA · Gemini + Groq</li>
                 </ul>
             </div>
 
@@ -168,7 +168,7 @@
                 <ul class="mini-list">
                     <li><span aria-hidden="true">🎵</span> Tarjeta de reproducción con color dominante</li>
                     <li><span aria-hidden="true">🛡️</span> Filtro de palabras y dominios</li>
-                    <li><span aria-hidden="true">🎂</span> Cumpleaños con rol automático</li>
+                    <li><span aria-hidden="true">🤖</span> Respuestas con IA al mencionar el bot</li>
                 </ul>
             </aside>
         </section>
@@ -186,6 +186,7 @@
                     <span>Música</span>
                     <span>Moderación</span>
                     <span>Comunidad</span>
+                    <span>IA</span>
                     <span>Cumpleaños</span>
                     <span>Tickets</span>
                     <span>Dashboard</span>
@@ -195,6 +196,7 @@
                     <span>Música</span>
                     <span>Moderación</span>
                     <span>Comunidad</span>
+                    <span>IA</span>
                     <span>Cumpleaños</span>
                     <span>Tickets</span>
                     <span>Dashboard</span>
@@ -207,7 +209,7 @@
             <div class="section-head">
                 <span class="eyebrow">El arsenal</span>
                 <h2>Todo lo que tu servidor necesita</h2>
-                <p>Música, seguridad, comunidad y administración web, integrados en un mismo bot.</p>
+                <p>Música, seguridad, IA conversacional y administración web, integrados en un mismo bot.</p>
             </div>
 
             <div class="grid features">
@@ -274,6 +276,20 @@
                 <article class="card">
                     <span class="icon dashboard" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 4v4" />
+                            <path d="M12 16v4" />
+                            <path d="M4 12h4" />
+                            <path d="M16 12h4" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                    </span>
+                    <h3>Asistente IA</h3>
+                    <p>Menciona al bot con tu pregunta y responde con contexto de conversación reciente.</p>
+                </article>
+
+                <article class="card">
+                    <span class="icon dashboard" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M3.5 20.5h17" />
                             <path d="M6.5 20.5v-6m5 6v-11m5 11v-4m5 4v-8" />
                         </svg>
@@ -288,7 +304,7 @@
             <div class="section-head">
                 <span class="eyebrow">Comandos</span>
                 <h2>28 comandos slash</h2>
-                <p>Organizados en cuatro categorías. Escribí <code>/</code> en Discord para verlos.</p>
+                <p>Organizados en cuatro categorías. Además, el bot responde con IA cuando lo mencionas.</p>
             </div>
 
             <div class="cmd-grid">
