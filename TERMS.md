@@ -1,7 +1,7 @@
 # Términos de Servicio de LuksBot
 
-**Última actualización:** 8 de diciembre de 2026
-**Versión del servicio:** 1.9.2
+**Última actualización:** 10 de diciembre de 2026
+**Versión del servicio:** 1.9.4
 
 Al invitar, configurar o usar LuksBot, aceptas estos términos y la [Política de Privacidad](./PRIVACY.md).
 Si no estás de acuerdo, no uses el bot.

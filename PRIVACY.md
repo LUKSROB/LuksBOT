@@ -1,7 +1,7 @@
 # Política de Privacidad de LuksBot
 
-**Última actualización:** 8 de diciembre de 2026
-**Versión del servicio:** 1.9.2
+**Última actualización:** 10 de diciembre de 2026
+**Versión del servicio:** 1.9.4
 
 Esta política explica qué datos trata LuksBot, con qué finalidad, dónde se almacenan, cuánto tiempo se conservan y qué opciones tienen los usuarios y administradores de servidores.
 

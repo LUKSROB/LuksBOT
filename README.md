@@ -2,7 +2,7 @@
 
 Bot de Discord multipropósito con música (Lavalink), moderación, filtros automáticos, cumpleaños, tickets, bienvenidas con imagen, integración de IA por mención y un dashboard web con OAuth de Discord.
 
-> Versión actual: **1.9.2** · Node.js **20.x**
+> Versión actual: **1.9.4** · Node.js **20.x**
 
 ## Características
 
@@ -55,7 +55,7 @@ index.js                 Arranque: cliente, Riffy, Mongo, Express y registro de 
 commands/
   admins/                ban, unban, config-guild, filter, lavalink-node, load-users, support-panel
   config/                help, ping, avatar, invites, cmd-count, translate
-  funny/                 dice, say, tic-tac-toe, color-brightness, color-dominant, color-palette, birthday
+  funny/                 dice, say, tic-tac-toe, color-brightness, color-dominant, color-palette, birthday, dictionary
   music/                 play, pause, resume, skip, queue, loop, volume, lyrics
 events/
   client/                Eventos de discord.js (ready, interacciones, mensajes, miembros, invites...)
@@ -106,6 +106,7 @@ WEBSITE_URL=https://tu-dominio.com
 MONGO_CLIENT=mongodb+srv://...
 LRCLIB_ID=...
 DEEPL_KEY=...
+RAE_KEY=...
 GEMINI_API_KEY=...
 GROQ_API_KEY=...
 ACTIVITY_NAME=LuksBOT
@@ -132,6 +133,7 @@ node index.js
 | `DISCORD_REDIRECT_URI` | Dashboard | Debe coincidir con `<base>/auth/discord/callback` y estar registrada en el portal de Discord. |
 | `WEBSITE_URL` | Recomendada | URL pública; se usa para OAuth y presencia. |
 | `DEEPL_KEY` | `/translate` | API key de DeepL. |
+| `RAE_KEY` | `/dictionary` | Api key de RAE (Real Academia Española) |
 | `GEMINI_API_KEY` | IA | API key para respuestas de IA (proveedor principal). |
 | `GROQ_API_KEY` | IA | API key de fallback para respuestas de IA. |
 | `AI_CACHE_TTL_HOURS` | IA | TTL del caché de respuestas (por defecto 24h). |
@@ -205,6 +207,7 @@ Notas:
 - `/color-dominant` — `url` o `image`
 - `/color-palette` — `colors`, `url` o `image`
 - `/birthday` — subcomandos `set`, `get`, `upcoming`, `config`, `set-role`, `clear-role`, `set-channel`, `clear-channel`, `add-role`, `remove-role`, `delete`
+- `/dictionary` - `word`, `lang`, `description`
 
 ### Música (`music`)
 - `/play` — `query`, `volume`
