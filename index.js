@@ -62,7 +62,7 @@ async function registerCommandsIfChanged(rest, commandData) {
     }
 
     const currentHash = commandHash(commandData);
-    const stateKey = `discord:commands:${DISCORD_ID}:${config.GUILD_ID}`;
+    const stateKey = `discord:commands:${DISCORD_ID}:global`;
 
     let previousHash = null;
     try {
@@ -77,10 +77,10 @@ async function registerCommandsIfChanged(rest, commandData) {
     }
 
     await rest.put(
-        Discord.Routes.applicationGuildCommands(DISCORD_ID, config.GUILD_ID),
+        Discord.Routes.applicationGuildCommands(DISCORD_ID),
         { body: commandData }
     );
-    console.log(`Registered ${commandData.length} commands on Discord`);
+    console.log(`Registered ${commandData.length} global commands on Discord`);
 
     try {
         await setStateValue(stateKey, currentHash);
