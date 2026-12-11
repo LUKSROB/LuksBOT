@@ -56,13 +56,18 @@ function commandHash(commandData = []) {
 }
 
 async function registerCommandsIfChanged(rest, commandData) {
+    
+    if (!DISCORD_ID) {
+        throw new Error('Missing DISCORD_ID in environment variables')
+    }
+    
     if (!Array.isArray(commandData) || commandData.length === 0) {
         console.warn('No valid commands found to register');
         return;
     }
 
     const currentHash = commandHash(commandData);
-    const stateKey = `discord:commands:${DISCORD_ID}:${config.GUILD_ID}`;
+    const stateKey = `discord:commands:${DISCORD_ID}:global`;
 
     let previousHash = null;
     try {
@@ -77,10 +82,10 @@ async function registerCommandsIfChanged(rest, commandData) {
     }
 
     await rest.put(
-        Discord.Routes.applicationGuildCommands(DISCORD_ID, config.GUILD_ID),
+        Discord.Routes.applicationCommands(DISCORD_ID),
         { body: commandData }
     );
-    console.log(`Registered ${commandData.length} commands on Discord`);
+    console.log(`Registered ${commandData.length} global commands on Discord`);
 
     try {
         await setStateValue(stateKey, currentHash);
