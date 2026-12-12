@@ -5,6 +5,7 @@ const { MessageFlags } = require('discord.js');
 const { getGuildContentFilter, compileGuildFilter } = require('../../db/contentFilter');
 const { askAI } = require('../../utils/functions/aiService');
 const { tryHandleAICommandRequest } = require('../../utils/functions/aiCommandBridge');
+const { upsertUser } = require('../../db/userHelper');
 
 // Export the message create event handler
 module.exports = async (message) => {
@@ -32,14 +33,24 @@ module.exports = async (message) => {
         const args = message.content.slice(1).split(" ")[0];
 
         const client = message.client;
-        const command = client.commands.get(args);
+        const command = client.getCommand(args);
         if (!command || typeof command.execute !== 'function') {
             await message.reply(`El comando \`${args}\` no fue creado aun, \n si desea solicitarlo, por favor contacte al administrador.`, { flags: MessageFlags.Ephemeral });
             return;
         }
 
         try {
-            command.execute(message);
+            
+            const userDataPromise = upsertUser(
+                message.author.id,
+                message.author.username,
+                message.guildId
+            ).then((result) => result.user);
+    
+            const needsUserData = typeof command.execute === 'function' && command.execute.length >= 2;
+            const userData = needsUserData ? await userDataPromise : undefined;
+            await command.execute(message, userData);
+            await userDataPromise;
         } catch (error) {
             console.log(`Este comando no existe: ${args}`, error.message);
 

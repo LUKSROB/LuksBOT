@@ -369,7 +369,7 @@ function createOptionsAccessor({ subcommand, args }) {
 }
 
 // Function to create an adapter for message-based interactions, mimicking Discord's interaction API
-function createMessageInteractionAdapter({ message, commandName, optionsAccessor }) {
+function createMessageInteractionAdapter({ message, commandName, optionsAccessor, member }) {
     let deferred = false;
     let replied = false;
     let lastMessage = null;
@@ -382,7 +382,7 @@ function createMessageInteractionAdapter({ message, commandName, optionsAccessor
         channel: message.channel,
         channelId: message.channelId,
         user: message.author,
-        member: message.member,
+        member: member || message.member,
         deferred: false,
         replied: false,
         options: optionsAccessor,
@@ -470,6 +470,8 @@ async function tryHandleAICommandRequest({ message, cleanedPrompt }) {
     const enabled = String(process.env.AI_COMMANDS_ENABLED || 'false').toLowerCase() === 'true';
     if (!enabled) return { handled: true }
 
+    const requestMember = await message.guild.members.fetch(message.author.id).catch(() => message.member);
+
     const client = message.client;
     if (!client?.commands || typeof client.getCommand !== 'function') {
         return { handled: false };
@@ -504,13 +506,13 @@ async function tryHandleAICommandRequest({ message, cleanedPrompt }) {
         return { handled: true };
     }
 
-    if (!hasPermissionForCommand(message.member, commandData)) {
+    if (!hasPermissionForCommand(requestMember, commandData)) {
         await message.reply('No tienes permisos para ejecutar ese comando.');
         return { handled: true };
     }
 
     if (isDangerousCommand(commandName)) {
-        const allowed =canUserRunDangerousCommand(message.member, commandName);
+        const allowed =canUserRunDangerousCommand(requestMember, commandName);
 
         if (!allowed) {
             await message.reply('No tenes los permisos para ejecutar este comando.');
@@ -544,21 +546,22 @@ async function tryHandleAICommandRequest({ message, cleanedPrompt }) {
     const interaction = createMessageInteractionAdapter({
         message,
         commandName,
-        optionsAccessor
+        optionsAccessor,
+        member: requestMember
     });
 
     try {
-        let userData;
-        if (commandModule.execute.length >= 2) {
-            const result = await upsertUser(
-                message.author.id,
-                message.author.username,
-                message.guildId
-            );
-            userData = result?.user;
-        }
+        const userDataPromise = upsertUser(
+            message.author.id,
+            message.author.username,
+            message.guildId
+        ).then((result) => result.user);
 
+        const needsUserData = typeof commandModule.execute === 'function' && commandModule.execute.length >= 2;
+        const userData = needsUserData ? await userDataPromise : undefined;
+        
         await commandModule.execute(interaction, userData);
+        await userDataPromise;
         return { handled: true };
     } catch (err) {
         console.error('[AI-CMD] Error ejecutando comando:', err);
