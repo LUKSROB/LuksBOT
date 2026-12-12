@@ -4,6 +4,7 @@
 const { MessageFlags } = require('discord.js');
 const { getGuildContentFilter, compileGuildFilter } = require('../../db/contentFilter');
 const { askAI } = require('../../utils/functions/aiService');
+const { tryHandleAICommandRequest } = require('../../utils/functions/aiCommandBridge');
 
 // Export the message create event handler
 module.exports = async (message) => {
@@ -32,13 +33,13 @@ module.exports = async (message) => {
 
         const client = message.client;
         const command = client.commands.get(args);
-        if (!command || typeof command.run !== 'function') {
+        if (!command || typeof command.execute !== 'function') {
             await message.reply(`El comando \`${args}\` no fue creado aun, \n si desea solicitarlo, por favor contacte al administrador.`, { flags: MessageFlags.Ephemeral });
             return;
         }
 
         try {
-            command.run(message);
+            command.execute(message);
         } catch (error) {
             console.log(`Este comando no existe: ${args}`, error.message);
 
@@ -63,6 +64,15 @@ module.exports = async (message) => {
 
     try {
         await message.channel.sendTyping();
+        
+        const action = await tryHandleAICommandRequest({
+            message,
+            cleanedPromt
+        });
+        
+        if (action?.handled) {
+            return;
+        }
 
         const result = await askAI({
             guildId: message.guildId,
