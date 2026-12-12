@@ -165,6 +165,83 @@ async function askGroq(prompt, guildId, userId, userName, guildName) {
 
 }
 
+// Function to ask a question to the Gemini planner model
+async function askGeminiPlanner(prompt) {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) throw new Error('Falta GEMINI_API_KEY');
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
+    const body = {
+        contents: [{ role: 'user', parts: [{ text: String(prompt || '') }] }],
+        generationConfig: {
+            maxOutputTokens: Math.min(getMaxTokens(), 400),
+            temperature: 0.1
+        }
+    };
+
+    const res = await fetchWithTimeout(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    }, getTimeoutMs());
+
+    if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Gemini planner error ${res.status}: ${errText}`);
+    }
+
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('').trim();
+    if (!text) throw new Error('Gemini planner devolvió respuesta vacía');
+    return text;
+}
+
+// Function to ask a question to the Groq planner model
+async function askGroqPlanner(prompt) {
+    const apiKey = process.env.GROQ_API_KEY;
+    if (!apiKey) throw new Error('Falta GROQ_API_KEY');
+
+    const model = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
+    const body = {
+        model,
+        messages: [{ role: 'user', content: String(prompt || '') }],
+        temperature: 0.1,
+        max_tokens: Math.min(getMaxTokens(), 400)
+    };
+
+    const res = await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiKey}`
+        },
+        body: JSON.stringify(body)
+    }, getTimeoutMs());
+
+    if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Groq planner error ${res.status}: ${errText}`);
+    }
+
+    const data = await res.json();
+    const text = data?.choices?.[0]?.message?.content?.trim();
+    if (!text) throw new Error('Groq planner devolvió respuesta vacía');
+    return text;
+}
+
+// Function to ask a question to the AI planner
+async function askAIPlanner({ prompt }) {
+    try {
+        const text = await askGeminiPlanner(prompt);
+        return { text, provider: 'gemini:planner' };
+    } catch (geminiErr) {
+        console.warn('[AI Planner] Gemini falló, usando Groq fallback:', geminiErr.message);
+    }
+
+    const text = await askGroqPlanner(prompt);
+    return { text, provider: 'groq:planner' };
+}
+
 // Function to ask a question to the AI, using Gemini first and Groq as a fallback
 async function askAI({ guildId, userId, channelId, prompt, userName, guildName }) {
 
@@ -204,5 +281,8 @@ module.exports = {
     buildContextualPrompt,
     askGemini,
     askGroq,
-    askAI
+    askAI,
+    askGeminiPlanner,
+    askGroqPlanner,
+    askAIPlanner
 };

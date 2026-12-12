@@ -67,7 +67,7 @@ module.exports = async (message) => {
         
         const action = await tryHandleAICommandRequest({
             message,
-            cleanedPromt
+            cleanedPrompt
         });
         
         if (action?.handled) {
