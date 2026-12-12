@@ -2,7 +2,7 @@
 
 // Import necessary modules
 const { MessageFlags, PermissionsBitField } = require('discord.js');
-const { askAI } = require('./aiService');
+const { askAIPlanner } = require('./aiService');
 const { upsertUser } = require('../../db/userHelper');
 
 const OPTION = {
@@ -456,13 +456,8 @@ Texto usuario:
 ${cleanedPrompt}
 `.trim();
 
-    const result = await askAI({
-        guildId: message.guildId,
-        userId: message.author.id,
-        channelId: message.channelId,
-        prompt: plannerPrompt,
-        userName: message.author.username,
-        guildName: message.guild.name
+    const result = await askAIPlanner({
+        prompt: plannerPrompt
     });
 
     const jsonText = extractJSON(result?.text || '');
