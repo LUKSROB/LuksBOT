@@ -126,6 +126,7 @@ async function registerCommandsIfChanged(rest, commandData) {
     });
 
     client.contentFilter = null;
+    client.voiceEmptyTimers = new Map();
     
     // Default activity: webpage
     const pageUrl =
