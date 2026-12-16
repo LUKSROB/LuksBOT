@@ -10,6 +10,89 @@ const LYRICS_LEAD_MS = Math.max(0, Math.min(3000, Number(process.env.LYRICS_LEAD
 const LYRICS_LOOKBEHIND_MS = Math.max(0, Math.min(10000, Number(process.env.LYRICS_LOOKBEHIND_MS || 1500)));
 const LYRICS_LOOKAHEAD_MS = Math.max(3000, Math.min(60000, Number(process.env.LYRICS_LOOKAHEAD_MS || 20000)));
 const LYRICS_MAX_LINES = Math.max(4, Math.min(60, Number(process.env.LYRICS_MAX_LINES || 25)));
+const AUTO_DC_EMPTY_MS = Math.max(10000, Number(process.env.AUTO_DC_EMPTY_MS || 5 * 60 * 1000));
+
+// Function to get the count of human listeners in a voice channel
+function getHumanListenersCount(guild, voiceChannelId) {
+    const channel = guild?.channels?.cache?.get(voiceChannelId);
+    if (!channel?.members) return 0;
+
+    return channel.members.filter((member) => {
+        if (member.user?.bot) return false;
+
+        const deaf = member.voice?.selfDeaf || member.voice?.serverDeaf;
+        return !deaf;
+    }).size;
+}
+
+// Function to clear the auto-disconnect timer for a specific guild
+function clearVoiceEmptyTimer(client, guildId) {
+    if (!client?.voiceEmptyTimers) return;
+
+    const timer = client.voiceEmptyTimers.get(guildId);
+    if (timer) {
+        clearTimeout(timer);
+        client.voiceEmptyTimers.delete(guildId);
+    }
+}
+
+// Function to evaluate whether the bot should auto-disconnect from a voice channel due to inactivity
+async function evaluateVoiceAutoDisconnect(client, guildId) {
+    if (!client?.riffy || !guildId) return;
+
+    if (!client.voiceEmptyTimers) {
+        client.voiceEmptyTimers = new Map();
+    }
+
+    const player = client.riffy.players.get(guildId);
+
+    if (!player || !player.connected) {
+        clearVoiceEmptyTimer(client, guildId);
+        return;
+    }
+
+    const guild = client.guilds.cache.get(guildId);
+    const voiceChannelId = player.voiceChannel || guild?.members?.me?.voice?.channelId;
+
+    if (!guild || !voiceChannelId) {
+        clearVoiceEmptyTimer(client, guildId);
+        return;
+    }
+
+    const listeners = getHumanListenersCount(guild, voiceChannelId);
+
+    if (listeners > 0) {
+        clearVoiceEmptyTimer(client, guildId);
+        return;
+    }
+
+    if (client.voiceEmptyTimers.has(guildId)) return;
+
+    const timeout = setTimeout(async () => {
+        client.voiceEmptyTimers.delete(guildId);
+
+        const freshPlayer = client.riffy.players.get(guildId);
+        if (!freshPlayer || !freshPlayer.connected) return;
+
+        const freshGuild = client.guilds.cache.get(guildId);
+        const freshVoiceChannelId = freshPlayer.voiceChannel || freshGuild?.members?.me?.voice?.channelId;
+        if (!freshGuild || !freshVoiceChannelId) return;
+
+        const freshListeners = getHumanListenersCount(freshGuild, freshVoiceChannelId);
+
+        if (freshListeners > 0) return;
+
+        const textChannel = client.channels.cache.get(freshPlayer.textChannel);
+        await textChannel?.send(
+            `Me desconecto porque el canal de voz estuvo vacío por ${Math.floor(AUTO_DC_EMPTY_MS / 60000)} minutos.`
+        ).catch(() => null);
+
+        client.activityManager?.clearMusic(guildId);
+        await freshPlayer.destroy().catch(() => null);
+    }, AUTO_DC_EMPTY_MS);
+
+    client.voiceEmptyTimers.set(guildId, timeout);
+}
 
 // Function to sleep for a specified duration (in milliseconds)
 function sleep(ms) {
@@ -302,6 +385,7 @@ async function stop( interaction, player ) {
     try {
         interaction.client.activityManager?.clearMusic(player.guildId);
         
+        clearVoiceEmptyTimer(interaction.client, player.guildId);
         await player.destroy();
         return await interaction.editReply({ content: 'Reproducción detenida ⏹️', flags: MessageFlags.Ephemeral });
 
@@ -387,6 +471,7 @@ async function destroy(player, channel, embed) {
 
     channel?.client?.activityManager?.clearMusic(player.guildId);
 
+    clearVoiceEmptyTimer(channel?.client, player.guildId);
     await player.destroy();
     await channel.send({ embeds: [embed] });
 
@@ -601,6 +686,9 @@ async function updateLiveLyricsMessage(player, track, fromMs, toMs) {
 
 // Export the functions for use in other modules
 module.exports = {
+    getHumanListenersCount,
+    clearVoiceEmptyTimer,
+    evaluateVoiceAutoDisconnect,
     sleep,
     withGuildConnectionLock,
     ensurePlayerConnection,
