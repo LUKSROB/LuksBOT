@@ -10,11 +10,11 @@ const LYRICS_LEAD_MS = Math.max(0, Math.min(3000, Number(process.env.LYRICS_LEAD
 const LYRICS_LOOKBEHIND_MS = Math.max(0, Math.min(10000, Number(process.env.LYRICS_LOOKBEHIND_MS || 1500)));
 const LYRICS_LOOKAHEAD_MS = Math.max(3000, Math.min(60000, Number(process.env.LYRICS_LOOKAHEAD_MS || 20000)));
 const LYRICS_MAX_LINES = Math.max(4, Math.min(60, Number(process.env.LYRICS_MAX_LINES || 25)));
-const AUTO_DC_EMPTY_MS = 30000 || Math.max(10000, Number(process.env.AUTO_DC_EMPTY_MS || 5 * 60 * 1000));
+const AUTO_DC_EMPTY_MS = Math.max(10000, Number(process.env.AUTO_DC_EMPTY_MS || 5 * 60 * 1000));
 
 // Function to get the count of human listeners in a voice channel
 function getHumanListenersCount(guild, voiceChannelId) {
-    
+
     const channel = guild?.channels?.cache?.get(voiceChannelId);
     if (!channel?.members) return 0;
 
@@ -65,7 +65,6 @@ async function evaluateVoiceAutoDisconnect(client, guildId) {
     }
 
     const listeners = getHumanListenersCount(guild, voiceChannelId);
-    console.log(listeners);
 
     if (listeners > 0) {
         clearVoiceEmptyTimer(client, guildId);

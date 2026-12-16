@@ -24,8 +24,6 @@ module.exports = async (oldState, newState, client) => {
 
     if (!affectsBotChannel) return;
 
-    console.log(guildId, botVoiceChannelId, oldChannelId, newChannelId)
-
     await evaluateVoiceAutoDisconnect(client, guildId);
-    
+
 }
