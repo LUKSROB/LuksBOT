@@ -10,10 +10,11 @@ const LYRICS_LEAD_MS = Math.max(0, Math.min(3000, Number(process.env.LYRICS_LEAD
 const LYRICS_LOOKBEHIND_MS = Math.max(0, Math.min(10000, Number(process.env.LYRICS_LOOKBEHIND_MS || 1500)));
 const LYRICS_LOOKAHEAD_MS = Math.max(3000, Math.min(60000, Number(process.env.LYRICS_LOOKAHEAD_MS || 20000)));
 const LYRICS_MAX_LINES = Math.max(4, Math.min(60, Number(process.env.LYRICS_MAX_LINES || 25)));
-const AUTO_DC_EMPTY_MS = Math.max(10000, Number(process.env.AUTO_DC_EMPTY_MS || 5 * 60 * 1000));
+const AUTO_DC_EMPTY_MS = 30000 || Math.max(10000, Number(process.env.AUTO_DC_EMPTY_MS || 5 * 60 * 1000));
 
 // Function to get the count of human listeners in a voice channel
 function getHumanListenersCount(guild, voiceChannelId) {
+    
     const channel = guild?.channels?.cache?.get(voiceChannelId);
     if (!channel?.members) return 0;
 
@@ -23,10 +24,12 @@ function getHumanListenersCount(guild, voiceChannelId) {
         const deaf = member.voice?.selfDeaf || member.voice?.serverDeaf;
         return !deaf;
     }).size;
+
 }
 
 // Function to clear the auto-disconnect timer for a specific guild
 function clearVoiceEmptyTimer(client, guildId) {
+
     if (!client?.voiceEmptyTimers) return;
 
     const timer = client.voiceEmptyTimers.get(guildId);
@@ -34,10 +37,12 @@ function clearVoiceEmptyTimer(client, guildId) {
         clearTimeout(timer);
         client.voiceEmptyTimers.delete(guildId);
     }
+
 }
 
 // Function to evaluate whether the bot should auto-disconnect from a voice channel due to inactivity
 async function evaluateVoiceAutoDisconnect(client, guildId) {
+
     if (!client?.riffy || !guildId) return;
 
     if (!client.voiceEmptyTimers) {
@@ -60,6 +65,7 @@ async function evaluateVoiceAutoDisconnect(client, guildId) {
     }
 
     const listeners = getHumanListenersCount(guild, voiceChannelId);
+    console.log(listeners);
 
     if (listeners > 0) {
         clearVoiceEmptyTimer(client, guildId);
@@ -68,30 +74,40 @@ async function evaluateVoiceAutoDisconnect(client, guildId) {
 
     if (client.voiceEmptyTimers.has(guildId)) return;
 
-    const timeout = setTimeout(async () => {
-        client.voiceEmptyTimers.delete(guildId);
+    try {
+        const timeout = setTimeout(async () => {
+            client.voiceEmptyTimers.delete(guildId);
 
-        const freshPlayer = client.riffy.players.get(guildId);
-        if (!freshPlayer || !freshPlayer.connected) return;
+            const freshPlayer = client.riffy.players.get(guildId);
+            if (!freshPlayer) return;
 
-        const freshGuild = client.guilds.cache.get(guildId);
-        const freshVoiceChannelId = freshPlayer.voiceChannel || freshGuild?.members?.me?.voice?.channelId;
-        if (!freshGuild || !freshVoiceChannelId) return;
+            const freshGuild = client.guilds.cache.get(guildId);
+            const freshVoiceChannelId = freshPlayer.voiceChannel || freshGuild?.members?.me?.voice?.channelId;
+            if (!freshGuild || !freshVoiceChannelId) return;
 
-        const freshListeners = getHumanListenersCount(freshGuild, freshVoiceChannelId);
+            const freshListeners = getHumanListenersCount(freshGuild, freshVoiceChannelId);
 
-        if (freshListeners > 0) return;
+            if (freshListeners > 0) return;
 
-        const textChannel = client.channels.cache.get(freshPlayer.textChannel);
-        await textChannel?.send(
-            `Me desconecto porque el canal de voz estuvo vacío por ${Math.floor(AUTO_DC_EMPTY_MS / 60000)} minutos.`
-        ).catch(() => null);
+            const textChannel = client.channels.cache.get(freshPlayer.textChannel);
+            await textChannel?.send(
+                `Me desconecto porque el canal de voz estuvo vacío por ${Math.floor(AUTO_DC_EMPTY_MS / 60000)} minutos.`
+            ).catch(() => null);
 
-        client.activityManager?.clearMusic(guildId);
-        await freshPlayer.destroy().catch(() => null);
-    }, AUTO_DC_EMPTY_MS);
+            client.activityManager?.clearMusic(guildId);
+            await freshPlayer.destroy().catch(() => null);
 
-    client.voiceEmptyTimers.set(guildId, timeout);
+            const meVoice = freshGuild?.members?.me?.voice;
+            if (meVoice?.channelId) {
+                await meVoice.disconnect().catch(() => null);
+            }
+        }, AUTO_DC_EMPTY_MS);
+
+        client.voiceEmptyTimers.set(guildId, timeout);
+    } catch (error) {
+        console.error("Error setting voice empty timer:", error.message);
+    }
+
 }
 
 // Function to sleep for a specified duration (in milliseconds)

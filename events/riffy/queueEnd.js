@@ -44,7 +44,11 @@ module.exports = async (player, client) => {
     }
 
     setTimeout(async () => {
-        if (player.playing === false) {
+        const queueSize = typeof player.queue?.size === 'number' ?
+            player.queue.size : Array.isArray(player.queue) ?
+            player.queue.length: 0;
+
+        if (!player.current && queueSize === 0) {
             await destroy(player, channel, embed);
         }
         
